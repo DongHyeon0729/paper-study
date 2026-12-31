@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>논문 학습</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/katex/katex.min.css">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.ts"></script>
+</head>
+<body>
+  <div id="status" role="alert" hidden></div>
+  <div id="view"></div>
+  <dialog id="guide" closedby="any" aria-labelledby="guide-title">
+    <form method="dialog">
+      <h2 id="guide-title">단축키</h2>
+      <button class="icon-button close" aria-label="닫기" autofocus>
+        <svg width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M5 15L15 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </form>
+    <dl class="shortcuts">
+      <div><dt>내 논문과 전체 항목에서 검색, 학습 화면에서 학습할 곳 찾기</dt><dd><kbd>/</kbd></dd></div>
+      <div><dt>학습 또는 복습 시작, 설명 보기, 다음 항목, 돌아가기</dt><dd><kbd>Space</kbd></dd></div>
+      <div><dt>모른다</dt><dd><kbd>왼쪽 방향키</kbd></dd></div>
+      <div><dt>안다</dt><dd><kbd>오른쪽 방향키</kbd></dd></div>
+      <div><dt>설명 또는 원문 스크롤</dt><dd><kbd>위쪽 방향키</kbd>, <kbd>아래쪽 방향키</kbd></dd></div>
+      <div><dt>학습 화면에서 설명 확인 후 또는 진단 표시가 있는 카드에서 이해도 진단 열기</dt><dd><kbd>D</kbd></dd></div>
+      <div><dt>이해도 진단에서 답 선택, 해설 보기 또는 닫기</dt><dd><kbd>1</kbd>, <kbd>2</kbd>, <kbd>3</kbd>, <kbd>4</kbd></dd></div>
+      <div><dt>학습 화면에서 설명 확인 후 지난 진단 보기 또는 닫기</dt><dd><kbd>H</kbd></dd></div>
+      <div><dt>학습 화면에서 남은 진단 열기</dt><dd><kbd>L</kbd></dd></div>
+      <div><dt>학습 화면에서 설명 확인 후 먼저 학습할 항목으로 이동</dt><dd><kbd>1</kbd>부터 <kbd>9</kbd>까지</dd></div>
+      <div><dt>먼저 학습할 항목에서 이전 카드로 돌아가기</dt><dd><kbd>B</kbd></dd></div>
+      <div><dt>실행 취소</dt><dd><kbd>Z</kbd></dd></div>
+      <div><dt>원문 보기 또는 닫기</dt><dd><kbd>P</kbd></dd></div>
+      <div><dt>검색어 삭제, 팝업 닫기, 학습 화면으로 이동</dt><dd><kbd>Esc</kbd></dd></div>
+      <div><dt>단축키 보기</dt><dd><kbd>?</kbd></dd></div>
+    </dl>
+    <p class="muted">문장은 설명을 확인한 후에만 '안다' 또는 '모른다'를 선택할 수 있습니다.</p>
+  </dialog>
+  <dialog id="library-guide" closedby="any" aria-labelledby="library-guide-title">
+    <form method="dialog">
+      <h2 id="library-guide-title">도움말</h2>
+      <button class="icon-button close" aria-label="닫기" autofocus>
+        <svg width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M5 15L15 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </form>
+    <ol class="steps">
+      <li><strong>설정</strong> 전공과 이미 아는 내용을 입력하면 설명이 그 수준에 맞춰집니다. PDF가 있는 폴더도 선택할 수 있습니다.</li>
+      <li><strong>논문 추가</strong> '논문 추가'를 선택하거나 PDF 파일을 이 화면에 끌어 놓습니다.</li>
+      <li><strong>학습 준비</strong> Claude가 본문을 분석하고 한국어 설명을 작성합니다. 시작하기 전에 예상 사용량이 표시됩니다. '원문 보기'로 논문을 먼저 확인할 수 있습니다.</li>
+      <li><strong>학습 시작</strong> 준비 중에도 설명이 완성된 항목부터 학습할 수 있습니다. 복습할 항목이 있으면 '복습 시작'을 선택합니다.</li>
+      <li><strong>삭제와 복원</strong> 휴지통 버튼을 선택하면 논문이 목록에서만 삭제됩니다. '삭제됨' 탭에서 '복원'을 선택하면 목록에 다시 표시됩니다.</li>
+    </ol>
+    <dl class="shortcuts">
+      <div><dt>논문 검색</dt><dd><kbd>/</kbd></dd></div>
+      <div><dt>이전 또는 다음 논문으로 이동</dt><dd><kbd>위쪽 방향키</kbd>, <kbd>아래쪽 방향키</kbd></dd></div>
+      <div><dt>논문 삭제 실행 취소</dt><dd><kbd>Z</kbd></dd></div>
+      <div><dt>검색어 삭제</dt><dd><kbd>Esc</kbd></dd></div>
+      <div><dt>도움말 보기</dt><dd><kbd>?</kbd></dd></div>
+    </dl>
+  </dialog>
+</body>
+</html>

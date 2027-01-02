@@ -7,6 +7,7 @@ import {
 import { openDiagnosis } from "./diagnosis.ts";
 import { h } from "./dom.ts";
 import { itemName } from "./explanation.ts";
+import { closeButton } from "./header.ts";
 import { notices } from "./notice.ts";
 
 const TOAST_SECONDS = 10;
@@ -113,7 +114,7 @@ export function diagnosisTray(paper: string, cards: () => Card[], home: () => HT
 
     const rows = h("ul", { class: "tray-rows" });
     const dialog = h("dialog", { class: "request-dialog", closedby: "any", "aria-label": "이해도 진단" },
-      h("form", { method: "dialog" }, h("h2", {}, "이해도 진단"), h("button", {}, "닫기", h("kbd", {}, "Esc"))),
+      h("form", { method: "dialog" }, h("h2", {}, "이해도 진단"), closeButton()),
       h("div", { class: "request-body" }, rows));
     const buttons = () => [...rows.querySelectorAll("button")];
 

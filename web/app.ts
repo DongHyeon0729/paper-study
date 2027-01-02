@@ -18,7 +18,7 @@ function showStatus(): void {
   const waiting = save.failing && save.unsent > 0;
   status.hidden = connected && !waiting;
   if (!connected) {
-    status.textContent = "서버 연결이 끊어졌습니다. 논문 학습 앱을 다시 실행하세요.";
+    status.textContent = "논문 학습 앱과 연결이 끊어졌습니다. 앱을 다시 실행하세요.";
     if (save.unsent > 0) status.textContent += ` (저장하지 못한 학습 기록 ${save.unsent}건)`;
   } else if (waiting) {
     status.textContent = `학습 기록 ${save.unsent}건을 저장하지 못했습니다. 자동으로 다시 시도합니다.`;

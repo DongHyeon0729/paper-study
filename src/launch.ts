@@ -32,7 +32,7 @@ function portHolder(): string | null {
 }
 
 function failOnPort(holder: string | null): never {
-  console.log(`이 앱에 필요한 포트 ${port}번을 사용하는 프로그램${holder ? `(${holder})` : ""}이 이미 실행 중입니다. 그 프로그램을 종료하거나 Mac을 다시 시작한 후 앱을 다시 실행하세요.`);
+  console.log(`다른 프로그램${holder ? `(${holder})` : ""} 때문에 앱을 실행할 수 없습니다. 그 프로그램을 종료하거나 Mac을 다시 시작한 후 앱을 다시 실행하세요.`);
   process.exit(1);
 }
 

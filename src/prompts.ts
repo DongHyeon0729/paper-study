@@ -57,6 +57,8 @@ const FRAGMENTS = `The text comes as fragments, one per line, each with an id [p
 const STYLE = `Style of every explanation:
 - Korean, polite 합니다 style, 1 to 3 short sentences. One idea per sentence.
 - Start with the plain meaning in everyday words, then the precise statement. A reader who sees the topic for the first time must follow it.
+- Every sentence tells the reader something new. Leave out a sentence that only announces or rates the content ("핵심 결과입니다"), and say nothing twice.
+- Write the Korean that a Korean researcher would use in a talk, not a translation of an English sentence. Say directly what something is. Use "A가 아니라 B" only when readers really take it for A.
 - Correct first. Never state something the paper does not support. When the paper calls a claim heuristic or conjectural, say so.
 - Write a technical term in Korean, with the English in parentheses when Korean papers use the English.
 - Write all math as LaTeX between $ signs, also single letters. Use only commands that KaTeX supports.`;

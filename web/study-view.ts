@@ -2,7 +2,7 @@
 import type { Card, PaperView } from "../src/model.ts";
 import { count, nextCard, nextReview, schedule, SET_SIZE, setPauses, standing, studyDay, studyTrack } from "../src/study.ts";
 import { openAbout, storyParagraphs } from "./about.ts";
-import { inScope, KIND_NAMES, kindOf, type Scope } from "./catalog.ts";
+import { inScope, KIND_NAMES, type Scope } from "./catalog.ts";
 import { changes, loadDiagnoses } from "./diagnoses.ts";
 import { diagnosisTray } from "./diagnosis-tray.ts";
 import { enter, h, type Child } from "./dom.ts";
@@ -54,6 +54,9 @@ export async function showStudy(root: HTMLElement, id: string, signal: AbortSign
   const remembered = SCOPES.find(([value]) => value === savedScope(id))?.[0] ?? "all";
   const scope = tabs<Scope>("학습할 유형", SCOPES, changeScope, nextIn(remembered) ? remembered : "all");
   const stage = h("section", { class: "stage", "aria-live": "polite", tabindex: -1 });
+  const resized = new ResizeObserver(holdSource);
+  resized.observe(stage);
+  signal.addEventListener("abort", () => resized.disconnect());
   const viewer = pageViewer();
   const locator = studyLocator(paper, study, selection);
   const overlay = viewer.dialog;
@@ -85,7 +88,7 @@ export async function showStudy(root: HTMLElement, id: string, signal: AbortSign
     locator.dialog,
     h("main", { class: "study" },
       h("div", { class: "track" },
-        h("div", { class: "scope" }, h("span", { class: "muted" }, "학습할 항목"), scope.element, tray.button),
+        h("div", { class: "scope" }, scope.element, tray.button),
         summary, bar, wayBack),
       stage,
       tray.toasts,
@@ -239,14 +242,25 @@ export async function showStudy(root: HTMLElement, id: string, signal: AbortSign
     stage.replaceChildren(view);
     if (!redrawn) enter(view);
     stage.scrollTop = 0;
+    holdSource();
     // The way back is drawn first, because drawing it can drop the focus.
     updateChrome();
     focusStage();
   }
 
+  /** Where the original of a sentence stops scrolling: at its top, or at its end when it is taller than the stage. */
+  function holdSource(): void {
+    const source = stage.querySelector<HTMLElement>(".sentence .source");
+    const { paddingTop, paddingBottom } = getComputedStyle(stage);
+    const room = stage.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom);
+    source?.style.setProperty("top", `${Math.min(0, room - source.offsetHeight)}px`);
+  }
+
   // Arrow and page keys scroll only the focused area. A control reached with Tab keeps its focus.
   function focusStage(): void {
-    if (document.activeElement === document.body) stage.focus({ preventScroll: true });
+    const focused = document.activeElement;
+    // The browser takes the focus from a button that is now hidden only later.
+    if (focused === document.body || focused?.matches("footer [hidden]")) stage.focus({ preventScroll: true });
   }
 
   // Fills the answer side only, so the original and the term stay where they are.
@@ -265,7 +279,8 @@ export async function showStudy(root: HTMLElement, id: string, signal: AbortSign
     const slot = stage.querySelector<HTMLElement>(".answer")!;
     const { asked, diagnose, button: past, list } = diagnoses;
     slot.replaceChildren(answer, asked, diagnose, past, list);
-    stage.querySelector(".needs-mark")?.remove();
+    stage.querySelector(".marks")?.remove();
+    holdSource();
     enter(answer, asked, diagnose, past);
     // A diagnosis can have finished meanwhile. Studying goes on without it when this fails.
     loadDiagnoses(id).catch(() => {});
@@ -274,8 +289,8 @@ export async function showStudy(root: HTMLElement, id: string, signal: AbortSign
     if (slot.getBoundingClientRect().top > stage.getBoundingClientRect().bottom - 100) {
       slot.scrollIntoView({ block: "start" });
     }
-    focusStage();
     updateChrome();
+    focusStage();
   }
 
   function keyedDiagnoses(card: Card) {
@@ -291,24 +306,23 @@ export async function showStudy(root: HTMLElement, id: string, signal: AbortSign
     const needs = needsMark(card);
     const diagnosis = diagnosisMark(id, card);
     marks = [needs, diagnosis];
-    const label = h("p", { class: "kind" }, icon("book"), KIND_NAMES[kindOf(card)], needs.button, diagnosis.button);
+    const row = h("div", { class: "marks" }, needs.button, diagnosis.button);
     if (card.type === "term") {
       return h("article", { class: "card term" },
         h("div", { class: "question" },
-          label,
           h("h1", { class: card.symbol ? "word symbol" : "word" }, termName(card)),
-          h("p", { class: "translation" }, koreanName(card))),
+          h("p", { class: "translation" }, koreanName(card)),
+          row),
         h("div", { class: "answer" }));
     }
     return h("article", { class: "card sentence" },
-      h("div", { class: "source" }, label, ...source(card)),
-      h("div", { class: "answer" }, h("p", { class: "prompt" }, "강조된 문장의 뜻을 직접 설명하세요.")));
+      h("div", { class: "source" }, ...source(card), row),
+      h("div", { class: "answer" }, h("p", { class: "prompt" }, "문장의 뜻을 직접 설명해 보세요.")));
   }
 
   /** How much there is to learn first, until the list says it. No names, which could give away what the card means. */
   function needsMark(card: Card) {
     const button = h("button", {
-      class: "needs-mark",
       onclick: () => {
         reveal(card, "revealed");
         stage.querySelector(".needs")!.scrollIntoView({ block: "nearest" });
@@ -335,7 +349,6 @@ export async function showStudy(root: HTMLElement, id: string, signal: AbortSign
 
   function intro(): HTMLElement {
     return h("article", { class: "message story" },
-      h("p", { class: "kind" }, icon("book"), "논문 소개"),
       h("h1", {}, paper.title),
       ...storyParagraphs(paper));
   }
@@ -344,10 +357,8 @@ export async function showStudy(root: HTMLElement, id: string, signal: AbortSign
     const latest = new Map(todays().map((event) => [event.card, event.verdict]));
     const known = [...latest.values()].filter((verdict) => verdict === "know").length;
     return h("article", { class: "message done" },
-      h("span", { class: "success" }, icon("check")),
       h("h1", {}, "이번 학습을 완료했습니다."),
-      h("p", {}, `오늘 학습한 항목 ${latest.size}개 (안다 ${known}개, 모른다 ${latest.size - known}개)`),
-      h("a", { class: "button", href: "#/" }, "내 논문"));
+      h("p", {}, `오늘 학습한 항목 ${latest.size}개 (안다 ${known}개, 모른다 ${latest.size - known}개)`));
   }
 
   function done(): HTMLElement {
@@ -363,7 +374,7 @@ export async function showStudy(root: HTMLElement, id: string, signal: AbortSign
       lines.push(h("p", {}, stageText(preparation)));
     } else if (preparation.step === "stopped") {
       title = "학습 준비가 중단되었습니다.";
-      lines.push(h("p", {}, preparation.reason ?? "내 논문에서 '준비 재개'를 선택하세요."));
+      lines.push(h("p", {}, preparation.reason ?? "'내 논문'에서 '준비 재개'를 선택하세요."));
     } else if (name && cards.length === 0) {
       title = `학습할 ${name} 항목이 없습니다.`;
     } else if (counts.remaining === 0 && counts.later === 0) {
@@ -376,10 +387,8 @@ export async function showStudy(root: HTMLElement, id: string, signal: AbortSign
       lines.push(h("p", { class: "muted" }, `${dayText(review.day)} ${review.count}개 항목을 복습합니다.`));
     }
 
-    const complete = preparation.step === "ready";
     return h("article", { class: "message done" },
-      complete && h("span", { class: "success" }, icon("check")),
-      h("h1", {}, title), ...lines, h("a", { class: widen ? "button" : "button primary", href: "#/" }, "내 논문"));
+      h("h1", {}, title), ...lines, !widen && h("a", { class: "button primary", href: "#/" }, "내 논문"));
   }
 
   function updateTrack() {
@@ -408,13 +417,11 @@ export async function showStudy(root: HTMLElement, id: string, signal: AbortSign
   function updateUndo(): void {
     const last = todays().at(-1);
     const card = paper.cards.find((other) => other.id === last?.card);
-    undoKey.disabled = screen.kind === "intro" || !card;
+    undoKey.hidden = screen.kind === "intro" || !card;
     undoTarget.replaceChildren();
-    if (undoKey.disabled || !card) return;
+    if (undoKey.hidden || !card) return;
     const page = card.places[0]?.page;
-    undoTarget.append(
-      last!.verdict === "know" ? "안다 | " : "모른다 | ",
-      card.type === "term" ? termName(card) : page ? `문장 (${page}쪽)` : "문장");
+    undoTarget.append(card.type === "term" ? termName(card) : page ? `문장 (${page}쪽)` : "문장");
   }
 
   function updateWayBack(): void {
@@ -437,15 +444,15 @@ export async function showStudy(root: HTMLElement, id: string, signal: AbortSign
 
     const current = screen.kind === "card" ? screen : null;
     const judgeable = current && (current.phase === "revealed" || (current.phase === "front" && current.card.type === "term"));
-    dontKey.disabled = knowKey.disabled = !judgeable;
+    dontKey.hidden = knowKey.hidden = !judgeable;
     const widen = widens();
-    spaceKey.disabled = (screen.kind === "done" && !widen) || current?.phase === "revealed";
+    spaceKey.hidden = (screen.kind === "done" && !widen) || current?.phase === "revealed";
     const startLabel = counts.due ? "복습 시작" : "학습 시작";
     spaceKey.firstElementChild!.textContent = screen.kind === "intro" ? startLabel
       : screen.kind === "break" ? "계속 학습"
       : widen ? "전체 학습"
       : current?.phase !== "read" ? "설명 보기" : current.trail.length ? "돌아가기" : "다음 항목";
-    pageKey.disabled = !current || !hasOriginal(current.card, current.phase);
+    pageKey.hidden = !current || !hasOriginal(current.card, current.phase);
   }
 
   const keys: Record<string, () => void> = {

@@ -2,7 +2,7 @@
 import type { Estimate, LibraryEntry, Reader, Settings } from "../src/model.ts";
 import { request, UserFacingError } from "./backend.ts";
 import { enter, h, showDialog } from "./dom.ts";
-import { icon } from "./header.ts";
+import { closeButton } from "./header.ts";
 
 const CHECKING = "확인 중";
 
@@ -21,7 +21,7 @@ export function openPreparation(entry: LibraryEntry, signal: AbortSignal, on: Ac
     "aria-haspopup": "dialog",
     onclick: () => on.settings((next) => showReader(next.reader)),
   });
-  const unset = h("p", { class: "muted", hidden: true }, "지식수준을 입력하지 않으면 모든 단어를 처음 배우는 단어로 설명합니다.");
+  const unset = h("p", { class: "muted", hidden: true }, "지식수준을 입력하지 않으면 모든 단어를 기초부터 설명합니다.");
   const failure = h("p", { role: "alert" });
   // Not `disabled`, so that the button can hold the focus while the estimate is on its way.
   const submit = h("button", {
@@ -32,15 +32,14 @@ export function openPreparation(entry: LibraryEntry, signal: AbortSignal, on: Ac
       dialog.close();
       on.start();
     },
-  }, "준비 시작", h("kbd", { "aria-hidden": "true" }, "Enter"));
+  }, "준비 시작");
   // A held Enter that opened this dialog must not start the preparation as well.
   submit.addEventListener("keydown", (event) => {
     if (event.repeat) event.preventDefault();
   });
 
   const dialog = h("dialog", { class: "request-dialog preparation", "aria-labelledby": "preparation-title" },
-    h("form", { method: "dialog" }, h("h2", { id: "preparation-title" }, "학습 준비"),
-      h("button", { class: "icon-button close", "aria-label": "닫기", title: "닫기 (Esc)" }, icon("close"))),
+    h("form", { method: "dialog" }, h("h2", { id: "preparation-title" }, "학습 준비"), closeButton()),
     h("div", { class: "request-body" },
       h("p", {}, h("strong", {}, entry.title)),
       h("dl", { class: "facts" },
@@ -48,8 +47,8 @@ export function openPreparation(entry: LibraryEntry, signal: AbortSignal, on: Ac
         h("dt", {}, "Claude 요청"), requests,
         h("dt", {}, "준비 시간"), h("dd", {}, "약 10분 (89쪽 논문 기준)"),
         h("dt", {}, "지식수준"), h("dd", { class: "reader" }, level, change)),
-      h("p", {}, "논문의 글 전체와 본문 쪽 이미지, 지식수준을 Claude에 전송합니다. 공개되지 않은 논문은 전송해도 되는지 먼저 확인하세요."),
-      h("p", { class: "muted" }, "Claude 구독의 사용 한도에서 차감됩니다. 빠진 설명을 다시 요청하면 횟수가 늘어날 수 있습니다. 한도에 도달하면 준비가 중단되며, 한도가 초기화된 후 이어서 준비할 수 있습니다."),
+      h("p", {}, "논문의 글 전체와 본문 쪽 이미지, 지식수준을 Claude에 전송해 한국어 설명을 작성합니다. 공개되지 않은 논문은 전송해도 되는지 먼저 확인하세요."),
+      h("p", { class: "muted" }, "Claude 구독의 사용 한도가 차감됩니다. 빠진 설명을 다시 요청하면 횟수가 늘어날 수 있습니다. 한도에 도달하면 중단되고, 초기화된 후 이어서 준비할 수 있습니다."),
       unset, failure, submit));
   showDialog(dialog, signal);
   submit.focus();

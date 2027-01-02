@@ -271,7 +271,7 @@ describe("install.sh", { concurrency: true, timeout: 60_000 }, () => {
       assert.equal(code, 1);
       const alerts = (await readFile(mac.env.LOG, "utf8")).split("\n").filter((line) => line.startsWith("osascript"));
       assert.equal(alerts.length, 1);
-      assert.match(alerts[0], new RegExp(`포트 ${mac.port}번을 사용하는 프로그램\\(node\\)이 이미 실행 중입니다`));
+      assert.match(alerts[0], /다른 프로그램\(node\) 때문에 앱을 실행할 수 없습니다/);
       assert.ok(running(server));
     } finally {
       server.kill();

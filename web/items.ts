@@ -18,11 +18,6 @@ import { addVerdict } from "./verdicts.ts";
 type Tab = Card["type"] | "diagnosis";
 
 const TABS: [Tab, string][] = [["term", "단어와 기호"], ["sentence", "문장"], ["diagnosis", "지난 진단"]];
-const EMPTY: Record<Tab, { none: string; unmatched: string; known: string }> = {
-  term: { none: "단어나 기호가 없습니다.", unmatched: "조건에 맞는 단어나 기호가 없습니다.", known: "모르는 단어나 기호가 없습니다." },
-  sentence: { none: "문장이 없습니다.", unmatched: "조건에 맞는 문장이 없습니다.", known: "모르는 문장이 없습니다." },
-  diagnosis: { none: "지난 진단이 없습니다.", unmatched: "조건에 맞는 지난 진단이 없습니다.", known: "모르는 항목의 지난 진단이 없습니다." },
-};
 
 export async function showItems(
   root: HTMLElement, id: string, signal: AbortSignal, tab: Tab, study: (selection: StudySelection) => void,
@@ -76,7 +71,7 @@ export async function showItems(
       if (!entry.isIntersecting || !entry.target.isConnected) continue;
       whenVisible.unobserve(entry.target);
       const card = paper.cards.find((other) => other.id === (entry.target as HTMLElement).dataset.card)!;
-      entry.target.replaceChildren(...card.places.map((place) => original(paper, place, "crop", 1)));
+      entry.target.replaceChildren(...card.places.map((place) => original(paper, place, "crop", 3)));
     }
   }, { rootMargin: "300px" });
   signal.addEventListener("abort", () => whenVisible.disconnect());
@@ -109,7 +104,8 @@ export async function showItems(
         (term) => study({ card: term, mode: "text", query: "", draft: "" }),
         ...(card.type === "term" ? viewer.excerpts(paper, card.places) : [])));
       detail.append(past.asked, past.diagnose, past.button);
-      if (card.places.length) {
+      // An excerpt of a term opens its page itself.
+      if (card.type === "sentence" && card.places.length) {
         detail.append(h("button", { class: "view-original", onclick: () => viewer.show(paper, card.places) }, "원문 보기"));
       }
       detail.append(past.list);
@@ -202,7 +198,7 @@ export async function showItems(
   function draw(): void {
     const { preparation } = paper;
     uncovered.textContent = preparation.step === "ready" && preparation.uncovered > 0
-      ? `본문 ${preparation.uncovered}곳에 설명이 없습니다. 원문을 확인하세요.`
+      ? `본문 ${preparation.uncovered}곳에 설명이 없습니다.`
       : "";
     const query = find.query;
     const matches = searchCards(query).filter((card) => !filter.checked || stateOf(card, progress).kind === "missed");
@@ -225,9 +221,10 @@ export async function showItems(
     if (active === "diagnosis" && !records) {
       if (failed) rows.push(emptyRow("이전 진단을 불러오지 못했습니다.", h("button", { id: "diagnosis-retry", onclick: refresh }, "다시 시도")));
     } else if (rows.length === 0) {
-      const message = query ? EMPTY[active].unmatched
-        : filter.checked ? EMPTY[active].known
-        : active !== "diagnosis" && preparation.step === "running" ? "학습 항목을 준비하고 있습니다." : EMPTY[active].none;
+      const message = query ? "검색 결과가 없습니다."
+        : filter.checked ? "모르는 항목이 없습니다."
+        : active === "diagnosis" ? "지난 진단이 없습니다."
+        : preparation.step === "running" ? "학습 항목을 준비하고 있습니다." : "항목이 없습니다.";
       const other = TABS.find(([value]) => value !== active && totals[value]);
       rows.push(emptyRow(message, ...(other
         ? [h("button", { onclick: () => types.select(other[0]) }, `${other[1]} ${totals[other[0]]}개 보기`)]

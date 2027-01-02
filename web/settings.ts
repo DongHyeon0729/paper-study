@@ -2,7 +2,7 @@
 import { mergeSettings, READER_LIMIT, type Reader, type Settings, type SettingsChange } from "../src/model.ts";
 import { request, UserFacingError } from "./backend.ts";
 import { enter, h, showDialog } from "./dom.ts";
-import { icon } from "./header.ts";
+import { closeButton } from "./header.ts";
 
 /** The window of the server stays until the reader answers it. */
 const CHOOSE_TIMEOUT = 60 * 60_000;
@@ -28,8 +28,7 @@ const isEmpty = (change: SettingsChange) => Object.keys(change).length === 0;
 export function openSettings(signal: AbortSignal, start: "reader" | "folder", saved: (next: Settings) => void): void {
   const body = h("div", { class: "request-body" });
   const dialog = h("dialog", { class: "request-dialog settings", "aria-labelledby": "settings-title" },
-    h("form", { method: "dialog" }, h("h2", { id: "settings-title" }, "설정"),
-      h("button", { class: "icon-button close", "aria-label": "닫기", title: "닫기 (Esc)" }, icon("close"))),
+    h("form", { method: "dialog" }, h("h2", { id: "settings-title" }, "설정"), closeButton()),
     body);
   showDialog(dialog, signal);
 
@@ -82,8 +81,7 @@ export function openSettings(signal: AbortSignal, start: "reader" | "folder", sa
     const submit = h("button", { class: "primary", onclick: () => void save() }, "저장");
 
     function draw(): void {
-      path.textContent = current.folder ?? "선택한 폴더가 없습니다.";
-      path.classList.toggle("muted", current.folder === null);
+      path.textContent = current.folder ?? "";
       clear.hidden = current.folder === null;
       choose.disabled = choosing;
       waiting.textContent = choosing ? "열린 창에서 폴더를 선택하세요." : "";
@@ -155,9 +153,9 @@ export function openSettings(signal: AbortSignal, start: "reader" | "folder", sa
 
     body.replaceChildren(
       h("section", {}, h("h3", {}, "지식수준"), ...inputs.map(({ label }) => label),
-        h("p", { class: "muted" }, "설명과 진단 문제를 새로 작성할 때 Claude에 전송합니다. 이미 작성한 설명은 바뀌지 않습니다.")),
+        h("p", { class: "muted" }, "설명과 진단 문제를 작성할 때 Claude에 전송합니다. 이미 작성한 설명은 바뀌지 않습니다.")),
       h("section", {}, h("h3", {}, "논문 폴더"), path, h("div", { class: "folder-actions" }, choose, clear), waiting,
-        h("p", { class: "muted" }, "폴더에 있는 PDF가 '내 논문'에 표시됩니다. 하위 폴더는 제외하며, 파일은 변경하거나 삭제하지 않습니다."),
+        h("p", { class: "muted" }, "폴더의 PDF가 '내 논문'에 표시됩니다. 하위 폴더의 PDF는 표시하지 않습니다."),
         replaced),
       unsaved, failure, submit);
     draw();

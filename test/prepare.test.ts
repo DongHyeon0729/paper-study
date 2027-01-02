@@ -132,6 +132,17 @@ test("a failed preparation resumes where it stopped, and two calls make one job"
   assert.equal((await calls()).length, all.length);
 });
 
+test("a failure of Claude without a text of its own names the cause", async (t) => {
+  const { dir } = await setUp(t);
+  const failure = { type: "result", is_error: true, result: "Credit balance is too low" };
+  await writeFile(join(dir, "claude"), `#!/bin/sh\ncat > /dev/null\necho '${JSON.stringify(failure)}'\nexit 1\n`);
+  const preparer = createPreparer(join(dir, "data"), () => nobody);
+  preparer.start("p", join(dir, "paper.pdf"));
+  while (preparer.busy()) await sleep(20);
+  const { preparation } = preparer.load("p");
+  assert.match((preparation as { reason: string }).reason, /준비 재개.*Credit balance is too low/);
+});
+
 test("a stopped preparation starts no further request and resumes later", async (t) => {
   const { dir, calls } = await setUp(t);
   const preparer = createPreparer(join(dir, "data"), () => nobody);
@@ -355,7 +366,7 @@ test("the estimate counts pages and requests without starting anything", async (
   process.env.PATH = join(dir, "empty");
   const missing = await estimate(paper.id);
   process.env.PATH = path;
-  assert.deepEqual(missing, { status: 422, body: { reason: "pdftotext 명령을 찾을 수 없습니다. 앱을 다시 설치하세요." } });
+  assert.deepEqual(missing, { status: 422, body: { reason: "앱에 필요한 프로그램이 없습니다. 앱을 다시 설치하세요." } });
   assert.equal((await estimate("000000000000")).status, 404);
   assert.deepEqual((await papers()).map((entry) => entry.preparation), [{ step: "none" }, { step: "none" }]);
   assert.deepEqual(await calls(), []);

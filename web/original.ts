@@ -75,7 +75,7 @@ export function original(paper: PaperView, place: Place, view: "crop" | "page", 
     const text = size.text.filter((box) => box.x < right && box.x + box.w > left);
     const { top, bottom, cover } = wholeLines(text, place.boxes, context);
     frame = { x: left, y: top, w: right - left, h: bottom - top };
-    covered = cover.map((box) => ({ ...box, x: box.x - 1, w: box.w + 2 }));
+    covered = cover.map((box) => ({ ...box, x: box.x - 0.3, w: box.w + 0.6 }));
   }
   const id = `wash-${++masks}`;
   return node(
@@ -104,7 +104,7 @@ export function pageViewer() {
 
   let start = 0;
   function center(): void {
-    pages.children[start]?.querySelector(".mark")?.scrollIntoView({ block: "center", inline: "center" });
+    pages.children[start]?.querySelector(".mark > rect")?.scrollIntoView({ block: "center", inline: "center" });
   }
   zoom.addEventListener("click", () => {
     zoom.textContent = pages.classList.toggle("enlarged") ? "화면 맞춤" : "확대";

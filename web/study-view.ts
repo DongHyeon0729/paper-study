@@ -280,6 +280,7 @@ export async function showStudy(root: HTMLElement, id: string, signal: AbortSign
     const { asked, diagnose, button: past, list } = diagnoses;
     slot.replaceChildren(answer, asked, diagnose, past, list);
     stage.querySelector(".marks")?.remove();
+    holdSource();
     enter(answer, asked, diagnose, past);
     // A diagnosis can have finished meanwhile. Studying goes on without it when this fails.
     loadDiagnoses(id).catch(() => {});
@@ -322,7 +323,6 @@ export async function showStudy(root: HTMLElement, id: string, signal: AbortSign
   /** How much there is to learn first, until the list says it. No names, which could give away what the card means. */
   function needsMark(card: Card) {
     const button = h("button", {
-      class: "needs-mark",
       onclick: () => {
         reveal(card, "revealed");
         stage.querySelector(".needs")!.scrollIntoView({ block: "nearest" });

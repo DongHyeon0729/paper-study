@@ -15,16 +15,6 @@ const RETRY_MS = 5_000;
 const ORDER_KEY = "paper-study:order";
 const ORDERS: [Order, string][] = [["next", "학습할 순서"], ["title", "제목순"], ["code", "코드순"]];
 
-const HINTS: Partial<Record<Group | "all", string>> = {
-  none: "'학습 준비'를 선택하면 Claude가 본문을 분석하고 한국어 설명을 작성합니다.",
-  removed: "삭제한 논문의 PDF, 설명, 학습 기록은 그대로 보관합니다. '복원'을 선택하면 목록에 다시 표시됩니다.",
-};
-const EMPTY_TABS: Record<Group, string> = {
-  active: "학습 중인 논문이 없습니다. '준비 전' 탭에서 '학습 준비'를 선택하세요.",
-  none: "준비 전인 논문이 없습니다.",
-  complete: "학습을 완료한 논문이 없습니다.",
-  removed: "삭제한 논문이 없습니다.",
-};
 const FOLDER_PROBLEMS: Record<FolderProblem, string> = {
   missing: "논문 폴더를 찾을 수 없습니다. 폴더를 옮겼거나 외장 디스크를 분리했는지 확인하세요.",
   denied: "논문 폴더를 읽을 권한이 없습니다. 시스템 설정의 '개인정보 보호 및 보안'에서 '파일 및 폴더'를 열고 '논문 학습'을 허용하세요.",
@@ -57,7 +47,6 @@ export function showLibrary(root: HTMLElement, signal: AbortSignal): void {
     draw();
     enter(list);
   });
-  const hint = h("p", { class: "hint" });
   const list = h("ul", { class: "papers" });
   const status = h("p", { role: "status" });
   const choices = h("div", { class: "choices" });
@@ -75,15 +64,14 @@ export function showLibrary(root: HTMLElement, signal: AbortSignal): void {
     then?.(next);
     void refresh();
   });
+  const tools = h("div", { class: "find" }, find.element,
+    h("button", {
+      title: "PDF 파일을 선택하거나 이 화면에 끌어 놓으세요. (파일당 최대 200MB)",
+      onclick: () => picker.click(),
+    }, "논문 추가"), picker);
+  const controls = h("div", { class: "controls" }, filters.element, h("span", { class: "sort" }, sort, icon("down")));
   root.append(header(undefined, () => settings("reader")), h("main", { class: "library" },
-    h("div", { class: "heading" }, h("h1", {}, "내 논문"),
-      h("div", { class: "find" }, find.element,
-        h("button", {
-          title: "PDF 파일을 선택하거나 이 화면에 끌어 놓으세요. (파일당 최대 200MB)",
-          onclick: () => picker.click(),
-        }, "논문 추가"), picker)),
-    h("div", { class: "controls" }, filters.element, h("span", { class: "sort" }, sort, icon("down"))),
-    hint, blank, list), notice.element);
+    h("div", { class: "heading" }, h("h1", {}, "내 논문"), tools), controls, blank, list), notice.element);
 
   let entries = kept.entries;
   /** Why the list on screen may be missing or old. */
@@ -156,38 +144,27 @@ export function showLibrary(root: HTMLElement, signal: AbortSignal): void {
   function draw(): void {
     const { papers, totals } = selectPapers(entries ?? [], find.query, filters.active, order);
     filters.update(entries ? totals : { all: null, active: null, none: null, complete: null, removed: null });
-    hint.textContent = (entries && HINTS[filters.active]) ?? "";
+    // Without a paper there is nothing to search, sort or filter.
+    tools.hidden = controls.hidden = entries?.length === 0;
     replaceRows(list, papers.map(({ entry, group }) => paperRow(entry, group, actions)));
 
     if (failed) say("논문 목록을 불러오지 못했습니다. 자동으로 다시 시도합니다.", { label: "다시 시도", run: () => void refresh() });
     else if (!entries) say("논문 목록을 불러오는 중입니다.");
     else if (papers.length > 0) say("");
-    else sayEmpty(totals);
-  }
-
-  function sayEmpty(totals: Record<Group | "all", number>): void {
-    const { query } = find;
-    const { active } = filters;
-    if (query) {
-      const elsewhere = ([["all", "전체 논문"], ["removed", "삭제한 논문"]] as const)
-        .find(([tab]) => tab !== active && totals[tab] > 0);
-      say(`'${query}' 검색 결과가 없습니다.`,
-        ...(elsewhere ? [{ label: `${elsewhere[1]} ${totals[elsewhere[0]]}편 보기`, run: () => filters.select(elsewhere[0]) }] : []),
-        {
-          label: "검색어 삭제",
-          run: () => {
-            find.query = "";
-            draw();
-            find.input.focus();
-          },
-        });
-    } else if (active === "all") {
-      say("논문이 없습니다. '논문 추가'를 선택하거나 PDF 파일을 이 화면에 끌어 놓으세요.",
+    else if (entries.length === 0) {
+      say("논문이 없습니다. PDF 파일을 이 화면에 끌어 놓으세요.",
         { label: "논문 추가", primary: true, run: () => picker.click() },
         { label: "논문 폴더 선택", run: () => settings("folder") });
-    } else {
-      say(EMPTY_TABS[active], ...(totals.all > 0 ? [{ label: `전체 논문 ${totals.all}편 보기`, run: () => filters.select("all") }] : []));
-    }
+    } else if (find.query) {
+      say("검색 결과가 없습니다.", {
+        label: "검색어 삭제",
+        run: () => {
+          find.query = "";
+          draw();
+          find.input.focus();
+        },
+      });
+    } else say("논문이 없습니다.");
   }
 
   /** The text in place of the list. Unchanged text is left alone, so polling does not take the focus from its buttons. */
@@ -325,7 +302,7 @@ export function showLibrary(root: HTMLElement, signal: AbortSignal): void {
 
   function prepare(entry: LibraryEntry, button: HTMLButtonElement): void {
     void send(entry, "prepare", button, {
-      lines: [`'${entry.title}' 학습 준비를 시작했습니다. '학습 중' 탭에 표시됩니다.`],
+      lines: [`'${entry.title}' 학습 준비를 시작했습니다.${filters.active === "none" ? " '학습 중' 탭에 표시됩니다." : ""}`],
       action: { label: "준비 중단", run: (own) => stop(entry, own) },
     }, `'${entry.title}' 학습 준비를 시작하지 못했습니다. 다시 시도하세요.`);
   }
@@ -344,7 +321,7 @@ export function showLibrary(root: HTMLElement, signal: AbortSignal): void {
 
   function stop(entry: LibraryEntry, button: HTMLButtonElement): void {
     void send(entry, "stop", button,
-      { lines: [`'${entry.title}' 학습 준비를 중단했습니다. 이미 전송한 요청이 완료되면 그 설명도 저장합니다.`] },
+      { lines: [`'${entry.title}' 학습 준비를 중단했습니다.`] },
       `'${entry.title}' 학습 준비를 중단하지 못했습니다. 다시 시도하세요.`);
   }
 
@@ -379,7 +356,7 @@ export function showLibrary(root: HTMLElement, signal: AbortSignal): void {
     if (signal.aborted) return;
     const summary = [
       added.length > 0 && `논문 ${added.length}편을 추가했습니다.`,
-      known.length > 0 && `이미 목록에 있는 논문 ${known.length}편은 그대로 유지했습니다.`,
+      known.length > 0 && `논문 ${known.length}편은 이미 목록에 있습니다.`,
     ].filter((sentence) => sentence !== false).join(" ");
     notice.clear("adding");
     // Failures keep a slot of their own, so that the next batch does not take them away.

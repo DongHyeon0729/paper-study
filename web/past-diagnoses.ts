@@ -30,10 +30,11 @@ export function recordView(record: DiagnosisRecord): HTMLElement {
       answer(right), others);
   }
 
+  const model = modelText([record.responseModel ?? null]);
   return h("div", { class: "record" },
     record.note.trim() !== "" && h("p", { class: "diagnosis-note" }, h("span", { class: "muted" }, "입력한 내용"), record.note),
     review("probe"), review("check"),
-    h("p", { class: "muted diagnosis-model" }, "진단 생성 모델 ", modelText([record.responseModel ?? null])));
+    model && h("p", { class: "muted diagnosis-model" }, `작성 모델 ${model}`));
 }
 
 /** Says on the front of a card that its item has a diagnosis to go to. No note, which could give the answer away. */

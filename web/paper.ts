@@ -27,13 +27,11 @@ export const saveScope = (id: string, scope: Scope) => localStorage.setItem(SCOP
 
 export const remainingText = (remaining: number) => `남은 항목 ${remaining.toLocaleString("ko-KR")}개`;
 
-export function modelText(models: (string | null)[]): string {
-  const names = models.filter((id) => id !== null).map((id) =>
+/** Empty when no model is recorded. */
+export const modelText = (models: (string | null)[]): string =>
+  models.filter((id) => id !== null).map((id) =>
     id.replace(/^claude-(opus|sonnet|haiku)-(\d+)-(\d{1,3})$/, (_, family: string, major, minor) =>
-      `${family[0].toUpperCase()}${family.slice(1)} ${major}.${minor}`));
-  if (!names.length) return "기록 없음";
-  return names.join(", ") + (models.includes(null) ? " (일부 기록 없음)" : "");
-}
+      `${family[0].toUpperCase()}${family.slice(1)} ${major}.${minor}`)).join(", ");
 
 const fetchPaper = (id: string) => request<PaperView>(`/api/papers/${encodeURIComponent(id)}`);
 

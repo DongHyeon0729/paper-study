@@ -7,13 +7,11 @@ const paths = {
   forward: "M5 12h14m-7-7 7 7-7 7",
   list: "M9 6h12M9 12h12M9 18h12M3 6h.8M3 12h.8M3 18h.8",
   keyboard: "M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15h8",
-  question: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9.4 9.5a2.6 2.6 0 1 1 4 2.2q-1.4.8-1.4 2M12 16.8h.1",
   sun: "M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5",
   moon: "M20.7 14A9 9 0 1 1 10 3.3 7.5 7.5 0 0 0 20.7 14Z",
   undo: "M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6v3",
   clock: "M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
   expand: "M9 4H4v5M15 4h5v5M4 15v5h5m6 0h5v-5",
-  check: "m5 12 4 4L19 6",
   close: "M6 6l12 12M6 18L18 6",
   down: "m6 9 6 6 6-6",
   trash: "M4 7h16M10 3h4M6 7l1 13q0 1 1 1h8q1 0 1-1l1-13M10 11v6m4-6v6",
@@ -31,6 +29,10 @@ export function icon(name: keyof typeof paths): SVGElement {
   svg.append(path);
   return svg;
 }
+
+/** Closes the dialog whose form it is in. */
+export const closeButton = () =>
+  h("button", { class: "icon-button close", "aria-label": "닫기", title: "닫기 (Esc)" }, icon("close"));
 
 const guide = document.querySelector<HTMLDialogElement>("#guide")!;
 const libraryGuide = document.querySelector<HTMLDialogElement>("#library-guide")!;
@@ -66,33 +68,31 @@ applyTheme();
 
 type Context = { paper: PaperView; locate: () => void } & ({ view: "study"; about: () => void } | { view: "items" });
 
+/** Only the icon or only the label shows, depending on the room. */
+const named = (name: keyof typeof paths, label: string) => [icon(name), h("span", {}, label)];
+
 /** Passing `settings` adds the settings button. */
 export function header(context?: Context, settings?: () => void): HTMLElement {
   const paper = context?.paper;
   const items = context?.view === "items";
-  const back = items && paper ? `#/paper/${encodeURIComponent(paper.id)}` : "#/";
+  const study = paper && `#/paper/${encodeURIComponent(paper.id)}`;
   document.title = paper ? `${paper.title} - 논문 학습` : "논문 학습";
   return h("header", { class: "mast" },
     h("nav", { "aria-label": "주요 메뉴" },
       paper
-        ? h("a", { class: "back", href: back }, icon("back"), items ? "학습 화면" : "내 논문")
+        ? h("a", { href: items ? study : "#/" }, items ? "학습 화면" : "내 논문")
         : h("a", { class: "brand", href: "#/" }, h("img", { src: "/mark.svg", alt: "", width: 28, height: 28 }), "논문 학습"),
       paper && h("p", { class: "title", title: paper.title }, paper.title),
       h("div", { class: "tools" },
-        items && h("a", { href: "#/" }, icon("list"), "내 논문"),
-        context && h("button", { class: "locate-open", title: "학습할 곳 찾기", "aria-haspopup": "dialog", onclick: context.locate },
-          icon("pin"), h("span", {}, "학습할 곳 찾기")),
-        context?.view === "study" && h("button", { class: "about-open", title: "논문 소개", "aria-haspopup": "dialog", onclick: context.about },
-          icon("book"), h("span", {}, "논문 소개")),
-        paper && !items && h("a", { class: "past-link", title: "지난 진단", href: `#/paper/${encodeURIComponent(paper.id)}/diagnoses` },
-          icon("clock"), h("span", {}, "지난 진단")),
-        paper && !items && h("a", { class: "items-link", title: "전체 항목", href: `#/paper/${encodeURIComponent(paper.id)}/items` },
-          icon("list"), h("span", {}, "전체 항목")),
+        items && h("a", { class: "named", title: "내 논문", href: "#/" }, ...named("list", "내 논문")),
+        context && h("button", { class: "named locate-open", title: "학습할 곳 찾기", "aria-haspopup": "dialog", onclick: context.locate },
+          ...named("pin", "학습할 곳 찾기")),
+        context?.view === "study" && h("button", { class: "named about-open", title: "논문 소개", "aria-haspopup": "dialog", onclick: context.about },
+          ...named("book", "논문 소개")),
+        paper && !items && h("a", { class: "named", title: "지난 진단", href: `${study}/diagnoses` }, ...named("clock", "지난 진단")),
+        paper && !items && h("a", { class: "named", title: "전체 항목", href: `${study}/items` }, ...named("list", "전체 항목")),
         settings && h("button", { title: "설정", "aria-label": "설정", "aria-haspopup": "dialog", onclick: settings }, icon("sliders")),
-        paper
-          ? h("button", { class: "help", title: "단축키 (?)", "aria-label": "단축키", onclick: () => guide.showModal() },
-            icon("keyboard"))
-          : h("button", { class: "help", title: "도움말 (?)", "aria-label": "도움말", onclick: () => libraryGuide.showModal() },
-            icon("question")),
+        h("button", { class: "help", title: "단축키 (?)", "aria-label": "단축키", onclick: () => (paper ? guide : libraryGuide).showModal() },
+          icon("keyboard")),
         theme)));
 }

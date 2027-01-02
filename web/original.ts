@@ -4,6 +4,7 @@ import type { PaperView, Place } from "../src/model.ts";
 import type { Box } from "../src/extract.ts";
 import { wholeLines } from "./crop.ts";
 import { h, onClickWhere } from "./dom.ts";
+import { closeButton } from "./header.ts";
 
 /** How far above and below the card's lines an excerpt shows other lines, in points. */
 const CONTEXT = 30;
@@ -95,7 +96,7 @@ export function pageViewer() {
     h("form", { method: "dialog" },
       h("strong", {}, "원문"),
       zoom,
-      h("button", {}, "닫기", h("kbd", {}, "Esc"))),
+      closeButton()),
     h("div", { class: "viewport", tabindex: -1, autofocus: true }, pages));
 
   // The dialog fills the window, so a click on the margin around the pages counts as a click outside.

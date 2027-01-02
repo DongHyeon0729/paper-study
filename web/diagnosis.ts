@@ -8,7 +8,7 @@ import {
 } from "./diagnoses.ts";
 import { enter, h, rich } from "./dom.ts";
 import { itemName } from "./explanation.ts";
-import { icon } from "./header.ts";
+import { closeButton } from "./header.ts";
 
 type Choice = DiagnosisAnswer["choice"];
 
@@ -36,8 +36,7 @@ export function openDiagnosis(paper: string, card: Card, chosen?: DiagnosisRecor
     if (about.open) enter(...about.querySelectorAll("p"));
   });
   const dialog = h("dialog", { class: "request-dialog diagnosis", closedby: "any", "aria-label": "이해도 진단" },
-    h("form", { method: "dialog" }, h("h2", {}, "이해도 진단", progress),
-      h("button", { class: "icon-button close", "aria-label": "닫기", title: "닫기 (Esc)" }, icon("close"))),
+    h("form", { method: "dialog" }, h("h2", {}, "이해도 진단", progress), closeButton()),
     unsaved, body);
   const showUnsaved = () => { unsaved.hidden = !(shown && isFailing(shown)); };
   const closed = new AbortController();
@@ -80,7 +79,7 @@ export function openDiagnosis(paper: string, card: Card, chosen?: DiagnosisRecor
     shown = undefined;
     awaited = undefined;
     delete dialog.dataset.diagnosis;
-    const note = h("textarea", { maxlength: NOTE_LIMIT, rows: 2, autocomplete: "off", placeholder: "입력하지 않아도 됩니다." });
+    const note = h("textarea", { maxlength: NOTE_LIMIT, rows: 2, autocomplete: "off", placeholder: "선택 사항" });
     note.value = drafts.get(key) ?? "";
     const submit = async () => {
       drafts.set(key, note.value);
@@ -104,8 +103,8 @@ export function openDiagnosis(paper: string, card: Card, chosen?: DiagnosisRecor
     show(note,
       h("label", {}, "어떤 부분이 어렵습니까?", note),
       Boolean(error) && h("p", { role: "alert" }, error),
-      h("button", { class: "primary", onclick: submit }, error ? "다시 시도" : "진단 시작", h("kbd", { "aria-hidden": "true" }, "Enter")),
-      h("p", { class: "muted diagnosis-sent" }, "이 항목의 설명과 원문, 관련 항목의 설명, 이전 진단, 입력한 내용, 설정의 지식수준을 Claude에 전송합니다."));
+      h("button", { class: "primary", onclick: submit }, error ? "다시 시도" : "진단 시작"),
+      h("p", { class: "muted diagnosis-sent" }, "이 항목과 관련 항목, 이전 진단, 입력한 내용, 지식수준을 Claude에 전송합니다."));
   }
 
   /** Without `asked`, the server has not taken the request yet, so nothing would tell the reader of its end. */
@@ -114,7 +113,7 @@ export function openDiagnosis(paper: string, card: Card, chosen?: DiagnosisRecor
     const status = h("p", { tabindex: -1 }, "Claude가 문제를 작성하고 있습니다.");
     show(status, status,
       h("progress", { "aria-label": "진단 문제 작성 중" }),
-      Boolean(asked) && h("p", { class: "muted" }, "창을 닫고 학습을 계속해도 됩니다. 완성되면 알려 드립니다."));
+      Boolean(asked) && h("p", { class: "muted" }, "창을 닫아도 됩니다. 완성되면 알려 드립니다."));
   }
 
   /** Shows what has become of a request: its questions, the wait for them, or the form to ask again. */
@@ -184,7 +183,7 @@ export function openDiagnosis(paper: string, card: Card, chosen?: DiagnosisRecor
         first ? "다음 문제" : "완료");
       const again = h("button", { onclick: restart }, "새 문제 풀기");
       const actions = h("div", { class: "diagnosis-actions" },
-        !first && h("button", { class: "previous", onclick: () => showStep("probe") }, icon("back"), "이전 문제"),
+        !first && h("button", { class: "previous", onclick: () => showStep("probe") }, "이전 문제"),
         again, next);
 
       let expanded = record.answers.findLast((answer) => answer.step === step)?.choice;

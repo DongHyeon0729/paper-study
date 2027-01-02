@@ -1,5 +1,6 @@
 // The notices of the list, stacked at the bottom of the window. Each stays until it is closed or replaced.
 import { enter, h, inTextField } from "./dom.ts";
+import { icon } from "./header.ts";
 
 export type Notice = {
   tone?: "busy" | "error";
@@ -36,7 +37,7 @@ export function notices(signal: AbortSignal, refocus = () => {}) {
       h("div", { class: "text" }, ...lines.map((line) => h("p", {}, line)),
         tone === "busy" && h("progress", { "aria-label": "진행 중" })),
       button,
-      tone !== "busy" && h("button", { class: "dismiss", "aria-label": "알림 닫기", title: "알림 닫기", onclick: () => clear(slot) }, "×"));
+      tone !== "busy" && h("button", { class: "dismiss", "aria-label": "알림 닫기", title: "알림 닫기", onclick: () => clear(slot) }, icon("close")));
     toasts.set(slot, toast);
     (tone === "error" ? urgent : polite).append(toast);
     if (!update) enter(toast);

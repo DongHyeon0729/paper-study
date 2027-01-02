@@ -77,13 +77,14 @@ export function createApp({ dataDir }: { dataDir: string }) {
   async function view(id: string): Promise<PaperView> {
     const file = await find(id);
     const { extraction, outline, cards, preparation, responseModels } = preparer.load(id);
+    const text = Map.groupBy(extraction?.fragments ?? [], ({ page }) => page);
     return {
       id,
       code: file.code,
       title: outline?.title || file.title,
       story: outline?.story ?? "",
       responseModels,
-      pages: extraction?.pages ?? [],
+      pages: (extraction?.pages ?? []).map((size, i) => ({ ...size, text: (text.get(i + 1) ?? []).map(({ box }) => box) })),
       cards,
       preparation,
     };

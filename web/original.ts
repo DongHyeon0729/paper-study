@@ -2,9 +2,10 @@
 // over everything except the card's lines, and a tint on those lines.
 import type { PaperView, Place } from "../src/model.ts";
 import type { Box } from "../src/extract.ts";
+import { wholeLines } from "./crop.ts";
 import { h, onClickWhere } from "./dom.ts";
 
-/** Lines of context above and below the card's lines, in points. */
+/** How far above and below the card's lines an excerpt shows other lines, in points. */
 const CONTEXT = 30;
 const SIDE = 10;
 
@@ -67,11 +68,13 @@ export function original(paper: PaperView, place: Place, view: "crop" | "page", 
   const page: Box = { x: 0, y: 0, w: size.w, h: size.h };
   const marked = lines(place.boxes);
   let frame = page;
+  let covered: Box[] = [];
   if (view === "crop") {
     const { left, right } = columnOf(paper, place);
-    const top = Math.max(0, Math.min(...marked.map((box) => box.y)) - context);
-    const bottom = Math.min(size.h, Math.max(...marked.map((box) => box.y + box.h)) + context);
+    const text = size.text.filter((box) => box.x < right && box.x + box.w > left);
+    const { top, bottom, cover } = wholeLines(text, place.boxes, context);
     frame = { x: left, y: top, w: right - left, h: bottom - top };
+    covered = cover.map((box) => ({ ...box, x: box.x - 1, w: box.w + 2 }));
   }
   const id = `wash-${++masks}`;
   return node(
@@ -80,7 +83,8 @@ export function original(paper: PaperView, place: Place, view: "crop" | "page", 
     node("image", { href: `/api/papers/${encodeURIComponent(paper.id)}/pages/${place.page}.png`, width: size.w, height: size.h }),
     node("mask", { id }, rect(page, { fill: "white" }), ...marked.map((box) => rect(box, { fill: "black" }))),
     rect(page, { class: "wash", mask: `url(#${id})` }),
-    ...marked.map((box) => rect(box, { class: "mark", rx: 1.5 })),
+    ...covered.map((box) => rect(box, { class: "cover" })),
+    node("g", { class: "mark" }, ...marked.map((box) => rect(box, { rx: 1.5 }))),
   );
 }
 

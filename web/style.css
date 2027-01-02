@@ -855,6 +855,7 @@ main.message { margin-top: 12vh; text-align: center; }
 .original image { filter: var(--page-filter); }
 .original .wash { fill: var(--paper); opacity: .56; }
 .original.page .wash { opacity: .2; }
+.original .cover { fill: var(--paper); }
 .original .mark { fill: var(--accent); opacity: .16; }
 .source .original, .explanation .original, .detail .original { border: 1px solid var(--line); border-radius: .5rem; }
 .excerpt { display: block; width: 100%; border: 0; padding: 0; cursor: zoom-in; }

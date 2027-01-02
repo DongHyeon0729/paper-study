@@ -1,5 +1,5 @@
 // Shared shapes. The server builds them, the browser reads them.
-import type { Box } from "./extract.ts";
+import type { Box, PageSize } from "./extract.ts";
 
 /** What the reader says about themself, in their own words. Each is empty until they fill it in. */
 export type Reader = { field: string; knows: string; learning: string };
@@ -151,7 +151,8 @@ export type PaperView = {
   story: string;
   /** Distinct models of saved steps. Null means a step has no model record. */
   responseModels: (string | null)[];
-  pages: { w: number; h: number }[];
+  /** `text` holds the boxes of everything written on the page. */
+  pages: (PageSize & { text: Box[] })[];
   /** In study order. Grows while the preparation runs. */
   cards: Card[];
   preparation: Preparation;

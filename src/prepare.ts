@@ -288,12 +288,11 @@ async function pageImages(dir: string, segment: Segment): Promise<Block[]> {
 export function knownProblem(error: unknown): string | null {
   if (error instanceof PaperError) return error.message;
   const { code, path } = error as NodeJS.ErrnoException;
-  if (code === "ENOENT" && path?.startsWith("pdfto")) return `${path} 명령을 찾을 수 없습니다. 앱을 다시 설치하세요.`;
+  if (code === "ENOENT" && path?.startsWith("pdfto")) return "앱에 필요한 프로그램이 없습니다. 앱을 다시 설치하세요.";
   return null;
 }
 
 function reasonOf(error: unknown): string {
   if (error instanceof ClaudeError) return error.reason;
-  return knownProblem(error)
-    ?? `학습 준비 중 오류가 발생했습니다. (${(error as Error).message.split("\n")[0].slice(0, 120)})`;
+  return knownProblem(error) ?? "학습 준비 중 오류가 발생했습니다. '준비 재개'를 선택하세요.";
 }

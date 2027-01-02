@@ -26,12 +26,13 @@ export const retryReasons = {
   timeout: "Claude가 10분 안에 응답하지 않았습니다. 잠시 후 다시 시도하세요.",
 };
 
-const REASONS: Record<Exclude<FailureKind, "other">, string> = {
+const REASONS: Record<FailureKind, string> = {
   auth: `Claude Code 로그인이 필요합니다. 터미널에서 다음 명령을 실행하세요: ${LOGIN_COMMAND}`,
   limit: "Claude 사용 한도에 도달했습니다. 한도가 초기화되면 '준비 재개'를 선택하세요.",
   missing: retryReasons.missing,
   timeout: "Claude 응답 시간이 10분을 초과했습니다. '준비 재개'를 선택하세요.",
   answer: "Claude 응답을 처리하지 못했습니다. '준비 재개'를 선택하세요.",
+  other: "Claude가 요청을 완료하지 못했습니다. '준비 재개'를 선택하세요.",
 };
 
 export class ClaudeError extends Error {
@@ -40,10 +41,9 @@ export class ClaudeError extends Error {
   readonly reason: string;
 
   constructor(kind: FailureKind, detail = "") {
-    const reason = kind === "other" ? `Claude에 요청한 작업을 완료하지 못했습니다. (${detail.trim().split("\n")[0].slice(0, 120)})` : REASONS[kind];
     super(`${kind}: ${detail.slice(0, 2000)}`);
     this.kind = kind;
-    this.reason = reason;
+    this.reason = REASONS[kind];
   }
 }
 

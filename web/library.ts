@@ -148,6 +148,7 @@ export function showLibrary(root: HTMLElement, signal: AbortSignal): void {
     tools.hidden = controls.hidden = entries?.length === 0;
     replaceRows(list, papers.map(({ entry, group }) => paperRow(entry, group, actions)));
 
+    const here = filters.active === "all" ? "" : "이 탭에 ";
     if (failed) say("논문 목록을 불러오지 못했습니다. 자동으로 다시 시도합니다.", { label: "다시 시도", run: () => void refresh() });
     else if (!entries) say("논문 목록을 불러오는 중입니다.");
     else if (papers.length > 0) say("");
@@ -156,7 +157,7 @@ export function showLibrary(root: HTMLElement, signal: AbortSignal): void {
         { label: "논문 추가", primary: true, run: () => picker.click() },
         { label: "논문 폴더 선택", run: () => settings("folder") });
     } else if (find.query) {
-      say("검색 결과가 없습니다.", {
+      say(`${here}검색 결과가 없습니다.`, {
         label: "검색어 삭제",
         run: () => {
           find.query = "";
@@ -164,7 +165,7 @@ export function showLibrary(root: HTMLElement, signal: AbortSignal): void {
           find.input.focus();
         },
       });
-    } else say("논문이 없습니다.");
+    } else say(`${here}논문이 없습니다.`);
   }
 
   /** The text in place of the list. Unchanged text is left alone, so polling does not take the focus from its buttons. */

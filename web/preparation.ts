@@ -48,7 +48,7 @@ export function openPreparation(entry: LibraryEntry, signal: AbortSignal, on: Ac
         h("dt", {}, "준비 시간"), h("dd", {}, "약 10분 (89쪽 논문 기준)"),
         h("dt", {}, "지식수준"), h("dd", { class: "reader" }, level, change)),
       h("p", {}, "논문의 글 전체와 본문 쪽 이미지, 지식수준을 Claude에 전송해 한국어 설명을 작성합니다. 공개되지 않은 논문은 전송해도 되는지 먼저 확인하세요."),
-      h("p", { class: "muted" }, "Claude 구독의 사용 한도가 차감됩니다. 한도에 도달하면 중단되고, 초기화된 후 이어서 준비할 수 있습니다."),
+      h("p", { class: "muted" }, "Claude 구독의 사용 한도가 차감됩니다. 빠진 설명을 다시 요청하면 횟수가 늘어날 수 있습니다. 한도에 도달하면 중단되고, 초기화된 후 이어서 준비할 수 있습니다."),
       unset, failure, submit));
   showDialog(dialog, signal);
   submit.focus();

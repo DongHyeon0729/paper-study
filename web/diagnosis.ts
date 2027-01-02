@@ -104,7 +104,7 @@ export function openDiagnosis(paper: string, card: Card, chosen?: DiagnosisRecor
       h("label", {}, "어떤 부분이 어렵습니까?", note),
       Boolean(error) && h("p", { role: "alert" }, error),
       h("button", { class: "primary", onclick: submit }, error ? "다시 시도" : "진단 시작"),
-      h("p", { class: "muted diagnosis-sent" }, "이 항목과 관련 항목, 이전 진단, 입력한 내용, 지식수준을 Claude에 전송합니다."));
+      h("p", { class: "muted diagnosis-sent" }, "이 항목의 설명과 원문, 관련 항목의 설명, 이전 진단, 입력한 내용, 지식수준을 Claude에 전송합니다."));
   }
 
   /** Without `asked`, the server has not taken the request yet, so nothing would tell the reader of its end. */

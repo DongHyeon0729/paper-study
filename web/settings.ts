@@ -153,7 +153,7 @@ export function openSettings(signal: AbortSignal, start: "reader" | "folder", sa
 
     body.replaceChildren(
       h("section", {}, h("h3", {}, "지식수준"), ...inputs.map(({ label }) => label),
-        h("p", { class: "muted" }, "Claude에 전송합니다. 이미 작성한 설명은 바뀌지 않습니다.")),
+        h("p", { class: "muted" }, "설명과 진단 문제를 작성할 때 Claude에 전송합니다. 이미 작성한 설명은 바뀌지 않습니다.")),
       h("section", {}, h("h3", {}, "논문 폴더"), path, h("div", { class: "folder-actions" }, choose, clear), waiting,
         h("p", { class: "muted" }, "폴더의 PDF가 '내 논문'에 표시됩니다. 하위 폴더의 PDF는 표시하지 않습니다."),
         replaced),

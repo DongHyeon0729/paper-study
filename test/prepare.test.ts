@@ -132,6 +132,17 @@ test("a failed preparation resumes where it stopped, and two calls make one job"
   assert.equal((await calls()).length, all.length);
 });
 
+test("a failure of Claude without a text of its own names the cause", async (t) => {
+  const { dir } = await setUp(t);
+  const failure = { type: "result", is_error: true, result: "Credit balance is too low" };
+  await writeFile(join(dir, "claude"), `#!/bin/sh\ncat > /dev/null\necho '${JSON.stringify(failure)}'\nexit 1\n`);
+  const preparer = createPreparer(join(dir, "data"), () => nobody);
+  preparer.start("p", join(dir, "paper.pdf"));
+  while (preparer.busy()) await sleep(20);
+  const { preparation } = preparer.load("p");
+  assert.match((preparation as { reason: string }).reason, /준비 재개.*Credit balance is too low/);
+});
+
 test("a stopped preparation starts no further request and resumes later", async (t) => {
   const { dir, calls } = await setUp(t);
   const preparer = createPreparer(join(dir, "data"), () => nobody);

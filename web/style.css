@@ -613,8 +613,9 @@ progress { width: 6rem; height: .4rem; accent-color: var(--accent); }
   .count { font-size: .75rem; }
 }
 @media (max-width: 420px) {
-  .items .controls { flex-wrap: wrap-reverse; }
-  .items .tabs { flex-wrap: wrap; gap: 0 .6rem; }
+  .items .controls { flex-wrap: wrap; border: 0; }
+  .items .tabs { flex: 1 0 100%; flex-wrap: wrap; gap: 0 .6rem; border-bottom: 1px solid var(--line); }
+  .items .controls label { margin-left: auto; }
 }
 @media (max-width: 375px) {
   .mast { padding-inline: .5rem; }
@@ -715,7 +716,7 @@ body:has(.study), #view:has(.study) {
 .scope {
   display: flex;
   flex: 1 0 100%;
-  flex-wrap: wrap-reverse;
+  flex-wrap: wrap;
   align-items: baseline;
   column-gap: 1.25rem;
   margin-bottom: .5rem;
@@ -897,8 +898,9 @@ footer:not(:has(button:not([hidden]))) { display: none; }
   .track { column-gap: .75rem; }
   .summary, .judge button { font-size: .875rem; }
   /* One line at 375px with three-digit counts. */
-  .scope { column-gap: .75rem; }
-  .scope .tabs { --tab-gap: .9rem; }
+  .scope { gap: .5rem .75rem; border: 0; }
+  .scope .tabs { --tab-gap: .9rem; flex: 1 0 100%; border-bottom: 1px solid var(--line); }
+  .scope .tray { margin: 0 0 0 auto; }
   .card, .message { font-size: 1rem; }
   .message h1 { font-size: 1.375rem; }
   footer { padding: .75rem .5rem; gap: .25rem; }

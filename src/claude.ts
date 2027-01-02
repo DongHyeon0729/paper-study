@@ -43,7 +43,9 @@ export class ClaudeError extends Error {
   constructor(kind: FailureKind, detail = "") {
     super(`${kind}: ${detail.slice(0, 2000)}`);
     this.kind = kind;
-    this.reason = REASONS[kind];
+    // Only Claude knows the cause of these, such as an empty balance.
+    const cause = kind === "other" ? detail.trim().split("\n")[0].slice(0, 120) : "";
+    this.reason = REASONS[kind] + (cause && ` (원인: ${cause})`);
   }
 }
 
